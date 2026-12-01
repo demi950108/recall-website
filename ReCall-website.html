@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReCall – Step Back Into Your Memories</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+html{scroll-behavior:smooth}body{margin:0;background:#000}
+a{color:#f5f5f7}a:hover{color:#fff}
+p,h1,h2,h3{margin:0}
+.rv{opacity:0;transform:translateY(28px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+.ring{position:absolute;left:50%;top:50%;border:1px solid rgba(255,255,255,.55);border-radius:50%;width:900px;height:900px;margin:-450px 0 0 -450px;animation:ripple 8s linear infinite;opacity:0}
+@keyframes ripple{0%{transform:scale(.08);opacity:0}15%{opacity:.7}100%{transform:scale(1.3);opacity:0}}
+.stack{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;transform:rotateX(62deg) rotateZ(0);animation:spin 40s linear infinite}
+@keyframes spin{to{transform:rotateX(62deg) rotateZ(360deg)}}
+.disc{position:absolute;left:0;top:0;border:1.5px solid;border-radius:50%;transition:transform .8s cubic-bezier(.2,.7,.2,1),border-color .6s,background .6s,box-shadow .6s}
+.step{opacity:.28;transition:opacity .6s}.step.on{opacity:1}
+.bar{width:4px;border-radius:2px;background:#f5f5f7;animation:wave 1.4s ease-in-out infinite;transform-origin:center}
+@keyframes wave{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
+.caret{display:inline-block;width:2px;height:20px;background:#f5f5f7;margin-left:3px;vertical-align:-4px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.paused *{animation-play-state:paused !important}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border:1px solid #f5f5f7;border-radius:999px;text-decoration:none;font-size:15px;transition:background .3s,color .3s}
+.btn:hover{background:#f5f5f7;color:#000}
+</style>
+</head>
+<body>
+<div id="site" style="background: #000; color: #f5f5f7; font-family: Inter, system-ui, sans-serif; font-weight: 300; min-width: 0">
+
+<a href="#stories" style="display: block; text-align: center; padding: 11px 20px; font-size: 13px; background: #f5f5f7; color: #000; text-decoration: none; font-weight: 400">Meet ReCall v.24, the newest generation of memory technology. Read the stories →</a>
+
+<header style="position: sticky; top: 0; z-index: 10; background: rgba(0,0,0,.72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid #1c1c1e">
+<nav style="max-width: 1280px; margin: 0 auto; padding: 0 32px; min-height: 64px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<a href="#top" style="display: flex; align-items: center; gap: 10px; text-decoration: none; font-size: 19px; font-weight: 500; letter-spacing: -0.01em">
+<svg width="24" height="24" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><circle cx="32" cy="32" r="6"></circle><path d="M32 14a18 18 0 1 1-18 18"></path><path d="M32 4a28 28 0 1 1-28 28"></path></svg>ReCall</a>
+<div style="display: flex; flex-wrap: wrap; gap: 28px; font-size: 14px">
+<a href="#technology" style="text-decoration: none">Technology</a>
+<a href="#experience" style="text-decoration: none">Experience</a>
+<a href="#timeline" style="text-decoration: none">Timeline</a>
+<a href="#stories" style="text-decoration: none">Stories</a>
+<a href="#ethics" style="text-decoration: none">Ethics</a>
+</div>
+</nav>
+</header>
+
+<section id="top" style="position: relative; height: 760px; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 24px">
+<div aria-hidden="true">
+<div class="ring"></div><div class="ring" style="animation-delay: -2s"></div><div class="ring" style="animation-delay: -4s"></div><div class="ring" style="animation-delay: -6s"></div>
+</div>
+<p style="position: relative; font-size: 13px; letter-spacing: 0.22em; text-transform: uppercase; color: #a1a1a6; font-weight: 400">ReCall v.24</p>
+<h1 style="position: relative; margin-top: 22px; font-size: clamp(44px, 7vw, 92px); line-height: 1.02; font-weight: 300; letter-spacing: -0.035em; text-wrap: balance">Step back into<br>your memories.</h1>
+<p style="position: relative; margin-top: 26px; font-size: 19px; color: #a1a1a6; max-width: 520px; line-height: 1.5">A new way to experience the past. Developed in Taiwan.</p>
+<div style="position: absolute; left: 32px; right: 32px; bottom: 32px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #a1a1a6">
+<button id="motionBtn" style="min-height: 44px; background: none; border: 1px solid #3a3a3c; border-radius: 999px; color: #f5f5f7; padding: 0 18px; font: inherit; cursor: pointer">Pause motion</button>
+<a href="#intro" style="text-decoration: none; display: flex; align-items: center; gap: 8px; min-height: 44px">Scroll <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 4v16M5 13l7 7 7-7"></path></svg></a>
+</div>
+</section>
+
+<section id="intro" data-rv="intro" class="rv" style="max-width: 1280px; margin: 0 auto; padding: 140px 32px; display: flex; flex-wrap: wrap; gap: 48px 80px">
+<p style="flex: 1 1 420px; font-size: clamp(26px, 3vw, 38px); line-height: 1.25; letter-spacing: -0.02em; text-wrap: balance">What began as a medical innovation to support people with dementia has evolved into a technology used in everyday life.</p>
+<p style="flex: 1 1 360px; font-size: 17px; line-height: 1.65; color: #a1a1a6; text-wrap: pretty">ReCall is a lightweight, non-invasive wearable that records, stores and lets people revisit their personal experiences: sights, sounds, heartbeat and emotional responses, transformed by AI into searchable digital memories.</p>
+</section>
+
+<section id="technology" style="border-top: 1px solid #1c1c1e">
+<div style="max-width: 1280px; margin: 0 auto; padding: 0 32px; display: flex; flex-wrap: wrap; gap: 0 64px">
+<div style="flex: 1 1 520px; min-width: 0">
+<div style="position: sticky; top: 64px; height: 640px; perspective: 1400px; overflow: hidden" aria-hidden="true">
+<div class="stack" id="stack">
+
+</div>
+<p style="position: absolute; left: 0; bottom: 36px; font-size: 13px; color: #a1a1a6; letter-spacing: 0.08em">EXPLODED VIEW · <span id="activeName">THE BAND</span></p>
+</div>
+</div>
+<div style="flex: 1 1 420px; min-width: 0; padding: 120px 0 200px">
+<p style="font-size: 13px; letter-spacing: 0.22em; text-transform: uppercase; color: #a1a1a6; font-weight: 400">The device</p>
+<h2 style="margin-top: 16px; font-size: clamp(34px, 4vw, 52px); font-weight: 300; letter-spacing: -0.03em; line-height: 1.1">Inside ReCall v.24</h2>
+<div id="steps"></div>
+</div>
+</div>
+</section>
+
+<section id="experience" style="border-top: 1px solid #1c1c1e; background: #0a0a0a">
+<div data-rv="exp" class="rv" style="max-width: 1280px; margin: 0 auto; padding: 140px 32px; display: flex; flex-wrap: wrap; gap: 64px; align-items: center">
+<div style="flex: 1 1 420px; display: flex; flex-direction: column; gap: 22px">
+<p style="font-size: 13px; letter-spacing: 0.22em; text-transform: uppercase; color: #a1a1a6; font-weight: 400">Experience</p>
+<h2 style="font-size: clamp(34px, 4vw, 52px); font-weight: 300; letter-spacing: -0.03em; line-height: 1.1; text-wrap: balance">Search a moment. Step inside it.</h2>
+<p style="font-size: 17px; line-height: 1.65; color: #a1a1a6; max-width: 480px">ReCall's integrated AI organizes recordings into individual memory archives. Search for a person, a place or a moment, then step back in through an immersive 4D reconstruction.</p>
+</div>
+<div style="flex: 1 1 460px; min-width: 0; border: 1px solid #2c2c2e; border-radius: 24px; padding: 32px; display: flex; flex-direction: column; gap: 28px; background: #000">
+<div style="display: flex; align-items: center; gap: 12px; border: 1px solid #3a3a3c; border-radius: 999px; padding: 14px 20px; font-size: 17px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a1a1a6" stroke-width="1.6" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+<span>Grandma's voice, Sunday dinner<span class="caret"></span></span>
+</div>
+<div style="height: 140px; display: flex; align-items: center; justify-content: center; gap: 5px" aria-hidden="true" id="bars">
+
+</div>
+<div style="display: flex; justify-content: space-between; font-size: 13px; color: #a1a1a6">
+<span>Replaying · 4D reconstruction</span><span>Sights · Sounds · Heartbeat · Touch</span>
+</div>
+</div>
+</div>
+</section>
+
+<section id="timeline" style="border-top: 1px solid #1c1c1e">
+<div data-rv="tl" class="rv" style="max-width: 1280px; margin: 0 auto; padding: 140px 32px">
+<p style="font-size: 13px; letter-spacing: 0.22em; text-transform: uppercase; color: #a1a1a6; font-weight: 400">The evolution of ReCall</p>
+<h2 style="margin-top: 16px; font-size: clamp(34px, 4vw, 52px); font-weight: 300; letter-spacing: -0.03em; line-height: 1.1; max-width: 760px; text-wrap: balance">From a medical breakthrough to a society that remembers everything.</h2>
+<div id="tl" style="margin-top: 72px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 48px 40px">
+
+</div>
+</div>
+</section>
+
+<section id="stories" style="border-top: 1px solid #1c1c1e; background: #f5f5f7; color: #1d1d1f">
+<div data-rv="st" class="rv" style="max-width: 1280px; margin: 0 auto; padding: 140px 32px">
+<p style="font-size: 13px; letter-spacing: 0.22em; text-transform: uppercase; color: #6e6e73; font-weight: 400">Personal stories</p>
+<h2 style="margin-top: 16px; font-size: clamp(34px, 4vw, 52px); font-weight: 300; letter-spacing: -0.03em; line-height: 1.1">Two generations. Two relationships with memory.</h2>
+<div style="margin-top: 64px; display: flex; flex-wrap: wrap; gap: 32px">
+<article style="flex: 1 1 420px; background: #fff; border-radius: 24px; overflow: hidden">
+<div style="height: 320px; background: #d9d9d9; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #6e6e73">Photo placeholder · Lin Mei-Hua</div>
+<div style="padding: 32px; display: flex; flex-direction: column; gap: 12px">
+<p style="font-size: 14px; color: #6e6e73">Lin Mei-Hua, 78</p>
+<h3 style="font-size: 26px; font-weight: 400; letter-spacing: -0.02em">The memories she cannot afford to lose</h3>
+<p style="font-size: 16px; line-height: 1.65; color: #3a3a3c">Diagnosed with early-stage Alzheimer's in 2034, she was one of ReCall's first clinical trial patients. Today she revisits immersive 4D archives of her late husband's voice and her grandchildren's childhoods. ReCall has become her emotional anchor.</p>
+</div>
+</article>
+<article style="flex: 1 1 420px; background: #fff; border-radius: 24px; overflow: hidden">
+<div style="height: 320px; background: #d9d9d9; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #6e6e73">Photo placeholder · Chen Kai-Wen</div>
+<div style="padding: 32px; display: flex; flex-direction: column; gap: 12px">
+<p style="font-size: 14px; color: #6e6e73">Chen Kai-Wen, 29</p>
+<h3 style="font-size: 26px; font-weight: 400; letter-spacing: -0.02em">The life he forgot to experience</h3>
+<p style="font-size: 16px; line-height: 1.65; color: #3a3a3c">He received his first ReCall at 14 to replay lectures. Now he has a digital archive of almost his entire life, and suffers from "Passive Presence": physically present, but mentally focused on experiencing it again.</p>
+</div>
+</article>
+</div>
+</div>
+</section>
+
+<section id="ethics" style="border-top: 1px solid #1c1c1e">
+<div data-rv="eth" class="rv" style="max-width: 1280px; margin: 0 auto; padding: 140px 32px">
+<p style="font-size: 13px; letter-spacing: 0.22em; text-transform: uppercase; color: #a1a1a6; font-weight: 400">But at what cost?</p>
+<div style="margin-top: 56px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 48px">
+<div style="display: flex; flex-direction: column; gap: 12px"><h3 style="font-size: 21px; font-weight: 500">Privacy and consent</h3><p style="font-size: 16px; line-height: 1.65; color: #a1a1a6">People nearby may be recorded without their knowledge. Who owns a recorded experience?</p></div>
+<div style="display: flex; flex-direction: column; gap: 12px"><h3 style="font-size: 21px; font-weight: 500">The Great Memory Leak</h3><p style="font-size: 16px; line-height: 1.65; color: #a1a1a6">In 2050, a cyberattack exposed millions of private memory recordings.</p></div>
+<div style="display: flex; flex-direction: column; gap: 12px"><h3 style="font-size: 21px; font-weight: 500">Real or reconstructed?</h3><p style="font-size: 16px; line-height: 1.65; color: #a1a1a6">By 2056, AI had been filling missing details with generated information. Many can no longer tell which memories are their own.</p></div>
+</div>
+<p style="margin-top: 140px; font-size: clamp(32px, 4.6vw, 64px); font-weight: 300; letter-spacing: -0.03em; line-height: 1.12; max-width: 1040px; text-wrap: balance">The question is no longer whether we can remember everything, but whether we should.</p>
+</div>
+</section>
+
+<section data-rv="cta" class="rv" style="border-top: 1px solid #1c1c1e; max-width: 1280px; margin: 0 auto; padding: 120px 32px; display: flex; flex-wrap: wrap; gap: 32px; align-items: center; justify-content: space-between">
+<p style="font-size: clamp(28px, 3vw, 40px); font-weight: 300; letter-spacing: -0.02em">Live it once. Feel it forever.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 14px">
+<a class="btn" href="#technology">Explore the technology</a>
+<a class="btn" href="#stories">Read the stories</a>
+</div>
+</section>
+
+<footer style="border-top: 1px solid #1c1c1e">
+<div style="max-width: 1280px; margin: 0 auto; padding: 48px 32px; display: flex; flex-wrap: wrap; gap: 20px; justify-content: space-between; font-size: 13px; color: #a1a1a6">
+<span>ReCall · Developed in Taiwan</span>
+<span>[WEBSITE URL]</span>
+<span>© 2056 ReCall</span>
+</div>
+</footer>
+
+</div>
+
+<script>
+const stepData=[
+['The band','A lightweight, non-invasive wearable, worn around the wrist or discreetly behind the ear. A safe alternative to brain implants.'],
+['Miniature cameras','Capture what you see, from your own point of view, throughout the day.'],
+['Microphones','Record the voices, conversations and sounds that surround every moment.'],
+['Biometric sensors','Track heartbeat and emotional responses, so a memory keeps how it felt, not just how it looked.'],
+['AI core','Organizes recordings into individual memory archives you can search by person, place or moment.'],
+['4D haptics','Gentle pulses on the skin simulate physical sensations during replay, almost like stepping inside a 4D cinema.']];
+const sizes=[340,300,300,280,240,320];
+const stack=document.getElementById('stack'),stepsEl=document.getElementById('steps');
+const discs=stepData.map((s,i)=>{const d=document.createElement('div');d.className='disc';d.style.width=d.style.height=sizes[i]+'px';d.style.margin=(-sizes[i]/2)+'px 0 0 '+(-sizes[i]/2)+'px';stack.appendChild(d);return d;});
+const stepEls=stepData.map((s,i)=>{const el=document.createElement('div');el.className='step';el.dataset.step=i;
+el.style.cssText='min-height:340px;display:flex;flex-direction:column;justify-content:center;gap:14px;border-bottom:1px solid #1c1c1e';
+el.innerHTML='<p style="font-size:14px;color:#a1a1a6;font-weight:400">0'+(i+1)+'</p><h3 style="font-size:30px;font-weight:400;letter-spacing:-0.02em">'+s[0]+'</h3><p style="font-size:17px;line-height:1.65;color:#c7c7cc;max-width:460px">'+s[1]+'</p>';
+stepsEl.appendChild(el);return el;});
+function setActive(a){discs.forEach((d,i)=>{const on=i===a;d.style.transform='translateZ('+((2.5-i)*62+(on?34:0))+'px)';d.style.borderColor=on?'#f5f5f7':'#3a3a3c';d.style.background=on?'rgba(245,245,247,0.10)':'rgba(255,255,255,0.015)';d.style.boxShadow=on?'0 0 60px rgba(245,245,247,0.35)':'none';});
+stepEls.forEach((e,i)=>e.classList.toggle('on',i===a));document.getElementById('activeName').textContent=stepData[a][0].toUpperCase();}
+setActive(0);
+const bars=document.getElementById('bars');
+for(let i=0;i<44;i++){const b=document.createElement('div');b.className='bar';b.style.height=Math.round(30+100*Math.abs(Math.sin(i*.55)*Math.cos(i*.21)))+'px';b.style.animationDelay=(-(i*.09)).toFixed(2)+'s';bars.appendChild(b);}
+const tl=[['2026','The Beginning','Researchers in Taiwan build the first non-invasive prototype with 4D haptic sensors, to help people with dementia.'],
+['2032','The Medical Breakthrough','AI reconstructs memories as interactive experiences. Hospitals across Taiwan adopt it.'],
+['2039','The Commercialisation','Affordable consumer versions enter the market. "Live it once. Feel it forever."'],
+['2047','The World Is Recording','As common as smartphones once were, in schools and workplaces alike.'],
+['2050','The Great Memory Leak','A massive cyberattack exposes millions of private memory recordings.'],
+['2056','The Memory Crisis','AI has been filling missing details. People can no longer tell authentic memories from reconstructions.']];
+const tlEl=document.getElementById('tl');
+tl.forEach((t,i)=>{const d=document.createElement('div');d.className='rv';d.dataset.rv='tl'+i;d.style.cssText='border-top:1px solid #3a3a3c;padding-top:20px;display:flex;flex-direction:column;gap:10px;transition-delay:'+(i*.12)+'s';
+d.innerHTML='<p style="font-size:44px;font-weight:300;letter-spacing:-0.03em">'+t[0]+'</p><h3 style="font-size:19px;font-weight:500">'+t[1]+'</h3><p style="font-size:15px;line-height:1.6;color:#a1a1a6">'+t[2]+'</p>';tlEl.appendChild(d);});
+const rvObs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rvObs.unobserve(e.target);}}),{threshold:.15});
+document.querySelectorAll('.rv').forEach(el=>rvObs.observe(el));
+const stepObs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)setActive(+e.target.dataset.step);}),{rootMargin:'-45% 0px -45% 0px'});
+stepEls.forEach(el=>stepObs.observe(el));
+const btn=document.getElementById('motionBtn'),site=document.getElementById('site');
+btn.addEventListener('click',()=>{const p=site.classList.toggle('paused');btn.textContent=p?'Play motion':'Pause motion';});
+</script>
+</body>
+</html>
