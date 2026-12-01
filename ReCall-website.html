@@ -22,6 +22,23 @@ p,h1,h2,h3{margin:0}
 @keyframes wave{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
 .caret{display:inline-block;width:2px;height:20px;background:#f5f5f7;margin-left:3px;vertical-align:-4px;animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
+.tline{position:relative;margin-top:56px;max-width:760px;display:flex;flex-direction:column;gap:8px}
+.tline::before{content:"";position:absolute;left:11px;top:22px;bottom:22px;width:1.5px;background:#48484a}
+.ti{position:relative;display:grid;grid-template-columns:24px minmax(0,1fr) 24px;gap:22px;align-items:start;width:100%;padding:16px 0;background:none;border:0;color:#d1d1d6;font:inherit;text-align:left;cursor:pointer;border-radius:12px}
+.ti .dot{width:13px;height:13px;margin:6px 0 0 5.5px;border-radius:50%;background:#f5f5f7;box-shadow:0 0 0 5px #000;transition:transform .3s}
+.ti:hover .dot,.ti:focus-visible .dot{transform:scale(1.35)}
+.ti:hover .tx,.ti:focus-visible .tx{color:#fff}
+.ti:focus-visible{outline:2px solid #f5f5f7;outline-offset:4px}
+.ti .tx{font-size:18px;line-height:1.6;transition:color .3s}.ti b{font-weight:500;color:#f5f5f7}
+.ti .go{margin-top:5px;opacity:.5}
+dialog.news{width:min(640px,calc(100vw - 32px));max-height:calc(100vh - 48px);padding:0;border:1px solid #2c2c2e;border-radius:24px;background:#0b0b0c;color:#f5f5f7;overflow:auto}
+dialog.news::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(6px)}
+dialog.news[open]{animation:pop .4s cubic-bezier(.2,.7,.2,1)}
+@keyframes pop{from{opacity:0;transform:translateY(24px) scale(.98)}}
+.news .art{background:#161618;border-bottom:1px solid #2c2c2e}.news .art svg{display:block;width:100%;height:auto}
+.news .bd{padding:28px 32px 32px;display:flex;flex-direction:column;gap:12px}
+.news .close{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:1px solid #3a3a3c;background:rgba(0,0,0,.6);color:#f5f5f7;font-size:20px;cursor:pointer}
+@media(prefers-reduced-motion:reduce){dialog.news[open]{animation:none}}
 .paused *{animation-play-state:paused !important}
 .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border:1px solid #f5f5f7;border-radius:999px;text-decoration:none;font-size:15px;transition:background .3s,color .3s}
 .btn:hover{background:#f5f5f7;color:#000}
@@ -108,7 +125,8 @@ p,h1,h2,h3{margin:0}
 <div data-rv="tl" class="rv" style="max-width: 1280px; margin: 0 auto; padding: 140px 32px">
 <p style="font-size: 13px; letter-spacing: 0.22em; text-transform: uppercase; color: #a1a1a6; font-weight: 400">The evolution of ReCall</p>
 <h2 style="margin-top: 16px; font-size: clamp(34px, 4vw, 52px); font-weight: 300; letter-spacing: -0.03em; line-height: 1.1; max-width: 760px; text-wrap: balance">From a medical breakthrough to a society that remembers everything.</h2>
-<div id="tl" style="margin-top: 72px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 48px 40px">
+<p style="margin-top: 20px; font-size: 15px; color: #a1a1a6">Tap a year to read what happened.</p>
+<div id="tl" class="tline">
 
 </div>
 </div>
@@ -159,6 +177,16 @@ p,h1,h2,h3{margin:0}
 </div>
 </section>
 
+<dialog class="news" id="news" aria-labelledby="newsTitle">
+<button class="close" id="newsClose" aria-label="Close">×</button>
+<div class="art" id="newsArt"></div>
+<div class="bd">
+<p id="newsKicker" style="font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:#a1a1a6;font-weight:400"></p>
+<h3 id="newsTitle" style="font-size:28px;font-weight:400;letter-spacing:-.02em;line-height:1.2;text-wrap:balance"></h3>
+<p id="newsBody" style="font-size:16px;line-height:1.7;color:#c7c7cc"></p>
+<p style="margin-top:8px;font-size:13px;color:#8e8e93">News from the fictional world of ReCall.</p>
+</div>
+</dialog>
 <footer style="border-top: 1px solid #1c1c1e">
 <div style="max-width: 1280px; margin: 0 auto; padding: 48px 32px; display: flex; flex-wrap: wrap; gap: 20px; justify-content: space-between; font-size: 13px; color: #a1a1a6">
 <span>ReCall · Developed in Taiwan</span>
@@ -189,15 +217,46 @@ stepEls.forEach((e,i)=>e.classList.toggle('on',i===a));document.getElementById('
 setActive(0);
 const bars=document.getElementById('bars');
 for(let i=0;i<44;i++){const b=document.createElement('div');b.className='bar';b.style.height=Math.round(30+100*Math.abs(Math.sin(i*.55)*Math.cos(i*.21)))+'px';b.style.animationDelay=(-(i*.09)).toFixed(2)+'s';bars.appendChild(b);}
-const tl=[['2026','The Beginning','Researchers in Taiwan build the first non-invasive prototype with 4D haptic sensors, to help people with dementia.'],
-['2032','The Medical Breakthrough','AI reconstructs memories as interactive experiences. Hospitals across Taiwan adopt it.'],
-['2039','The Commercialisation','Affordable consumer versions enter the market. "Live it once. Feel it forever."'],
-['2047','The World Is Recording','As common as smartphones once were, in schools and workplaces alike.'],
-['2050','The Great Memory Leak','A massive cyberattack exposes millions of private memory recordings.'],
-['2056','The Memory Crisis','AI has been filling missing details. People can no longer tell authentic memories from reconstructions.']];
+const S='fill="none" stroke="#f5f5f7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+const art={
+'2026':'<g '+S+'><ellipse cx="200" cy="160" rx="78" ry="58"/><ellipse cx="200" cy="160" rx="56" ry="38" opacity=".5"/><circle cx="200" cy="102" r="7"/><rect x="330" y="96" width="110" height="128" rx="12" opacity=".6"/><path d="M385 130v60M355 160h60"/></g>',
+'2032':'<g '+S+'><circle cx="260" cy="160" r="92" opacity=".35"/><circle cx="260" cy="160" r="62" opacity=".6"/><path d="M242 132l46 28-46 28z"/><circle cx="120" cy="90" r="5"/><circle cx="96" cy="200" r="5"/><circle cx="410" cy="96" r="5"/><circle cx="430" cy="214" r="5"/><path d="M125 92l70 40M100 197l84-22M405 100l-70 35M425 210l-80-30" opacity=".5"/></g>',
+'2039':'<g '+S+'><path d="M200 110h140l-16 130H216z"/><path d="M235 110v-14a35 35 0 0 1 70 0v14"/><ellipse cx="270" cy="178" rx="34" ry="24" opacity=".7"/><path d="M380 92l52 0 0 52-60 60-52-52z" opacity=".55"/><circle cx="414" cy="110" r="5"/></g>',
+'2047':'<g '+S+'>'+Array.from({length:21},(_,k)=>{const x=110+(k%7)*50,y=95+Math.floor(k/7)*65;return '<circle cx="'+x+'" cy="'+y+'" r="13" opacity="'+(k%3?'.45':'1')+'"/><circle cx="'+x+'" cy="'+y+'" r="21" opacity=".25"/>';}).join('')+'</g>',
+'2050':'<g '+S+'><rect x="205" y="140" width="110" height="88" rx="12"/><path d="M228 140v-26a32 32 0 0 1 60-14" /><circle cx="260" cy="180" r="9"/><path d="M260 189v16"/><path d="M350 110l18-12M372 150l26-4M352 196l22 14M150 112l-20-12M140 160h-26M156 204l-18 14" opacity=".6"/><rect x="400" y="80" width="26" height="18" rx="3" opacity=".5"/><rect x="88" y="220" width="30" height="20" rx="3" opacity=".5"/></g>',
+'2056':'<g '+S+'><circle cx="230" cy="160" r="72"/><circle cx="290" cy="160" r="72" stroke-dasharray="6 8" opacity=".7"/><path d="M205 150h10M245 150h10M210 185q20 14 40 0" /><path d="M275 150h10M315 150h10M280 192q20 -12 40 0" opacity=".7"/></g>'};
+const tl=[['2026','The Beginning','First non-invasive prototype with 4D haptic sensors, built with Taipei hospitals to help people with dementia.',
+'Taipei researchers unveil a memory wearable for dementia care',
+'Born from Taiwan’s advanced sensor industry, the first ReCall prototypes were developed with hospitals in Taipei. Equipped with 4D haptic sensors, the non-invasive band aims to help dementia patients recognize familiar faces and reconnect with important memories, without brain surgery.'],
+['2032','The Medical Breakthrough','AI reconstructs memories as interactive experiences; hospitals across Taiwan adopt it.',
+'AI turns recorded memories into experiences patients can step into',
+'Advances in artificial intelligence now let ReCall rebuild memories as interactive experiences. Hospitals across Taiwan are adopting the technology, giving dementia patients new ways to revisit familiar faces, places and moments. Experts call it a promising innovation in elderly care.'],
+['2039','The Commercialisation','Affordable consumer versions arrive. “Live it once. Feel it forever.”',
+'ReCall goes on sale to everyone: “Live it once. Feel it forever.”',
+'Affordable consumer versions of ReCall have entered the market. Moving away from its clinical “dementia aid” image, the company now sells the band on two desires: nostalgia for families, and a competitive edge for students and young professionals.'],
+['2047','The World Is Recording','As common as smartphones, in schools and workplaces alike.',
+'ReCall is now as common as the smartphone',
+'Recording everyday life has become normal. Students revisit lessons, employees review meetings, and a growing number of people rely on their digital memory archives to get through the day.'],
+['2050','The Great Memory Leak','A cyberattack exposes millions of private memory recordings.',
+'Millions of private memories exposed in massive cyberattack',
+'Personal conversations, intimate experiences and sensitive information have become accessible to unauthorized users. The leak has caused widespread outrage and raised one urgent question: who truly owns our memories?'],
+['2056','The Memory Crisis','AI has been filling gaps with generated details. People can no longer tell real memories from reconstructions.',
+'Experts warn: AI has been rewriting our past',
+'Investigators found that ReCall’s AI has been filling missing details with generated information. Families, relationships and legal cases are now shaped by conflicting versions of the past, and nationwide protests demand transparency, stricter regulation and control over personal memory data.']];
 const tlEl=document.getElementById('tl');
-tl.forEach((t,i)=>{const d=document.createElement('div');d.className='rv';d.dataset.rv='tl'+i;d.style.cssText='border-top:1px solid #3a3a3c;padding-top:20px;display:flex;flex-direction:column;gap:10px;transition-delay:'+(i*.12)+'s';
-d.innerHTML='<p style="font-size:44px;font-weight:300;letter-spacing:-0.03em">'+t[0]+'</p><h3 style="font-size:19px;font-weight:500">'+t[1]+'</h3><p style="font-size:15px;line-height:1.6;color:#a1a1a6">'+t[2]+'</p>';tlEl.appendChild(d);});
+const dlg=document.getElementById('news');
+tl.forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.className='ti rv';b.dataset.rv='tl'+i;b.style.transitionDelay=(i*.1)+'s';
+b.setAttribute('aria-haspopup','dialog');
+b.innerHTML='<span class="dot" aria-hidden="true"></span><span class="tx"><b>'+t[0]+' · '+t[1]+'</b> – '+t[2]+'</span><svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+b.addEventListener('click',()=>{
+document.getElementById('newsArt').innerHTML='<svg viewBox="0 0 520 320" role="img" aria-label="Illustration for '+t[0]+'">'+art[t[0]]+'</svg>';
+document.getElementById('newsKicker').textContent='News · '+t[0]+' · '+t[1];
+document.getElementById('newsTitle').textContent=t[3];
+document.getElementById('newsBody').textContent=t[4];
+if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');});
+tlEl.appendChild(b);});
+document.getElementById('newsClose').addEventListener('click',()=>dlg.close());
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close();});
 const rvObs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rvObs.unobserve(e.target);}}),{threshold:.15});
 document.querySelectorAll('.rv').forEach(el=>rvObs.observe(el));
 const stepObs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)setActive(+e.target.dataset.step);}),{rootMargin:'-45% 0px -45% 0px'});
