@@ -35,7 +35,7 @@ dialog.news{width:min(640px,calc(100vw - 32px));max-height:calc(100vh - 48px);pa
 dialog.news::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(6px)}
 dialog.news[open]{animation:pop .4s cubic-bezier(.2,.7,.2,1)}
 @keyframes pop{from{opacity:0;transform:translateY(24px) scale(.98)}}
-.news .art{background:#161618;border-bottom:1px solid #2c2c2e}.news .art svg{display:block;width:100%;height:auto}
+.news .art{background:#161618;border-bottom:1px solid #2c2c2e}.news .art svg,.news .art img{display:block;width:100%;height:auto}
 .news .bd{padding:28px 32px 32px;display:flex;flex-direction:column;gap:12px}
 .news .close{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:1px solid #3a3a3c;background:rgba(0,0,0,.6);color:#f5f5f7;font-size:20px;cursor:pointer}
 @media(prefers-reduced-motion:reduce){dialog.news[open]{animation:none}}
@@ -226,6 +226,13 @@ const art={
 '2047':'<g '+S+'>'+Array.from({length:21},(_,k)=>{const x=110+(k%7)*50,y=95+Math.floor(k/7)*65;return '<circle cx="'+x+'" cy="'+y+'" r="13" opacity="'+(k%3?'.45':'1')+'"/><circle cx="'+x+'" cy="'+y+'" r="21" opacity=".25"/>';}).join('')+'</g>',
 '2050':'<g '+S+'><rect x="205" y="140" width="110" height="88" rx="12"/><path d="M228 140v-26a32 32 0 0 1 60-14" /><circle cx="260" cy="180" r="9"/><path d="M260 189v16"/><path d="M350 110l18-12M372 150l26-4M352 196l22 14M150 112l-20-12M140 160h-26M156 204l-18 14" opacity=".6"/><rect x="400" y="80" width="26" height="18" rx="3" opacity=".5"/><rect x="88" y="220" width="30" height="20" rx="3" opacity=".5"/></g>',
 '2056':'<g '+S+'><circle cx="230" cy="160" r="72"/><circle cx="290" cy="160" r="72" stroke-dasharray="6 8" opacity=".7"/><path d="M205 150h10M245 150h10M210 185q20 14 40 0" /><path d="M275 150h10M315 150h10M280 192q20 -12 40 0" opacity=".7"/></g>'};
+const artAlt={'2026':'The first ReCall prototype on a lab grid, with its 4D haptic array marked',
+'2032':'ReCall worn around the ear in a clinical programme',
+'2039':'ReCall v.24 launch advert: Live it once. Feel it forever.',
+'2047':'A wall of screens, every one showing a ReCall device recording',
+'2050':'A glitched, red-shifted image of ReCall behind the ear with leaked memory files',
+'2056':'ReCall split in two: the recorded half sharp, the AI-reconstructed half breaking into blocks'};
+['2026','2032','2039','2047','2050','2056'].forEach(y=>{const i=new Image();i.src='news/'+y+'.jpg';});
 const tl=[['2026','The Beginning','First non-invasive prototype with 4D haptic sensors, built with Taipei hospitals to help people with dementia.',
 'Taipei researchers unveil a memory wearable for dementia care',
 'Born from Taiwan’s advanced sensor industry, the first ReCall prototypes were developed with hospitals in Taipei. Equipped with 4D haptic sensors, the non-invasive device aims to help dementia patients recognize familiar faces and reconnect with important memories, without brain surgery.'],
@@ -250,7 +257,7 @@ tl.forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.cl
 b.setAttribute('aria-haspopup','dialog');
 b.innerHTML='<span class="dot" aria-hidden="true"></span><span class="tx"><b>'+t[0]+' · '+t[1]+'</b> – '+t[2]+'</span><svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 b.addEventListener('click',()=>{
-document.getElementById('newsArt').innerHTML='<svg viewBox="0 0 520 320" role="img" aria-label="Illustration for '+t[0]+'">'+art[t[0]]+'</svg>';
+document.getElementById('newsArt').innerHTML='<img src="news/'+t[0]+'.jpg" width="1280" height="788" alt="'+artAlt[t[0]]+'">';
 document.getElementById('newsKicker').textContent='News · '+t[0]+' · '+t[1];
 document.getElementById('newsTitle').textContent=t[3];
 document.getElementById('newsBody').textContent=t[4];
