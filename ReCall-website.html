@@ -226,12 +226,12 @@ const art={
 '2047':'<g '+S+'>'+Array.from({length:21},(_,k)=>{const x=110+(k%7)*50,y=95+Math.floor(k/7)*65;return '<circle cx="'+x+'" cy="'+y+'" r="13" opacity="'+(k%3?'.45':'1')+'"/><circle cx="'+x+'" cy="'+y+'" r="21" opacity=".25"/>';}).join('')+'</g>',
 '2050':'<g '+S+'><rect x="205" y="140" width="110" height="88" rx="12"/><path d="M228 140v-26a32 32 0 0 1 60-14" /><circle cx="260" cy="180" r="9"/><path d="M260 189v16"/><path d="M350 110l18-12M372 150l26-4M352 196l22 14M150 112l-20-12M140 160h-26M156 204l-18 14" opacity=".6"/><rect x="400" y="80" width="26" height="18" rx="3" opacity=".5"/><rect x="88" y="220" width="30" height="20" rx="3" opacity=".5"/></g>',
 '2056':'<g '+S+'><circle cx="230" cy="160" r="72"/><circle cx="290" cy="160" r="72" stroke-dasharray="6 8" opacity=".7"/><path d="M205 150h10M245 150h10M210 185q20 14 40 0" /><path d="M275 150h10M315 150h10M280 192q20 -12 40 0" opacity=".7"/></g>'};
-const artAlt={'2026':'The first ReCall prototype on a lab grid, with its 4D haptic array marked',
-'2032':'ReCall worn around the ear in a clinical programme',
-'2039':'ReCall v.24 launch advert: Live it once. Feel it forever.',
-'2047':'A wall of screens, every one showing a ReCall device recording',
-'2050':'A glitched, red-shifted image of ReCall behind the ear with leaked memory files',
-'2056':'ReCall split in two: the recorded half sharp, the AI-reconstructed half breaking into blocks'};
+const artAlt={'2026':'A patient wears an early ReCall prototype while a doctor takes her blood pressure',
+'2032':'An elderly woman reads with ReCall hooked over her ear',
+'2039':'Students take a selfie, one wearing ReCall. Advert: Live it once. Feel it forever.',
+'2047':'Two colleagues at work, ReCall over their ears',
+'2050':'A crowded Taipei night street after the memory leak',
+'2056':'Crowds fill a street in Taiwan'};
 ['2026','2032','2039','2047','2050','2056'].forEach(y=>{const i=new Image();i.src='news/'+y+'.jpg';});
 const tl=[['2026','The Beginning','First non-invasive prototype with 4D haptic sensors, built with Taipei hospitals to help people with dementia.',
 'Taipei researchers unveil a memory wearable for dementia care',
