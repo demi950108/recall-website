@@ -343,9 +343,17 @@ const rim=new THREE.DirectionalLight(0x9fb4ff,1.2);rim.position.set(4,-1,-4);sce
 scene.add(new THREE.HemisphereLight(0xdde4ff,0x202530,0.6));
 // the team's own Blender model (CMF Refined White Seam), exported to glTF
 const dev=new THREE.Group(),lights=[];
+const glowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);
+  g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.25,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;})();
 new GLTFLoader().load('recall.glb',g=>{const m=g.scene;
   m.traverse(o=>{if(!o.isMesh)return;const ms=Array.isArray(o.material)?o.material:[o.material];
-    ms.forEach(mt=>{if(/Pixel/.test(o.name)){lights.push({mt,base:mt.emissiveIntensity});}else{mt.emissive.set(0);}});});
+    ms.forEach(mt=>{if(/Pixel/.test(o.name)){mt.emissive.set(0x7dffc4);mt.toneMapped=false;
+        // soft halo so the tiny lens pixels read as breathing status lights
+        o.geometry.computeBoundingBox();const cc=o.geometry.boundingBox.getCenter(new THREE.Vector3());
+        const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0x8dffd0,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));
+        sp.position.copy(cc);sp.scale.setScalar(0.65);o.add(sp);
+        lights.push({mt,sp,base:mt.emissiveIntensity,i:lights.length});}else{mt.emissive.set(0);}});});
   const box=new THREE.Box3().setFromObject(m),c=box.getCenter(new THREE.Vector3()),s=box.getSize(new THREE.Vector3());
   m.position.sub(c);const w=new THREE.Group();w.add(m);w.scale.setScalar(2.15/Math.max(s.x,s.y,s.z));dev.add(w);});
 dev.rotation.set(0.06,0,0);
@@ -356,7 +364,7 @@ sh.rotation.x=-Math.PI/2;sh.position.set(1.15,-1.95,0);sh.scale.set(1,0.35,1);sc
 function size(){const w=cv.clientWidth,h=cv.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
   const narrow=w<760;holder.position.x=narrow?0:1.15;holder.position.y=narrow?-0.45:0.05;holder.scale.setScalar(narrow?0.8:1);sh.position.x=holder.position.x;}
 new ResizeObserver(size).observe(cv);size();
-let drag=null,vy=0.0035,ry=Math.PI,rx=0,tx=0;
+let drag=null,vy=0.0035,ry=-0.5,rx=0.8,tx=0;
 cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,ry,rx};cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';});
 cv.addEventListener('pointermove',e=>{if(!drag)return;ry=drag.ry+(e.clientX-drag.x)*0.01;rx=Math.max(-0.8,Math.min(0.8,drag.rx+(e.clientY-drag.y)*0.006));});
 const end=()=>{drag=null;cv.style.cursor='grab';};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
@@ -366,7 +374,7 @@ function loop(now){const dt=Math.min(50,now-t0);t0=now;const paused=site.classLi
   if(!paused){tt+=dt/1000;if(!drag)ry+=vy*dt/16;}
   holder.rotation.y=ry;holder.rotation.x=rx*0.6;
   const bob=Math.sin(tt*1.3)*0.12;dev.position.y=bob;sh.material.opacity=0.16-bob*0.25;sh.scale.x=1-bob*0.4;
-  const pulse=0.55+0.45*Math.sin(tt*2.4);lights.forEach((l,i)=>{l.mt.emissiveIntensity=l.base*(0.45+0.75*(0.5+0.5*Math.sin(tt*2.4-i*0.6)));});
+  const pulse=0.55+0.45*Math.sin(tt*2.4);lights.forEach(l=>{const b=0.5+0.5*Math.sin(tt*2.2-l.i*0.55);l.mt.emissiveIntensity=0.6+2.2*b;l.sp.material.opacity=0.4+0.6*b;});
   R.render(scene,cam);requestAnimationFrame(loop);}
 requestAnimationFrame(loop);
 </script>
