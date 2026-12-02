@@ -331,121 +331,23 @@ btn.addEventListener('click',()=>{const p=site.classList.toggle('paused');btn.te
 <script type="module">
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { MarchingCubes } from 'three/addons/objects/MarchingCubes.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 const cv=document.getElementById('hero3d');
 const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
-R.setPixelRatio(Math.min(devicePixelRatio,2));R.toneMapping=THREE.ACESFilmicToneMapping;R.outputColorSpace=THREE.SRGBColorSpace;
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.toneMapping=THREE.ACESFilmicToneMapping;R.outputColorSpace=THREE.SRGBColorSpace;R.toneMappingExposure=0.8;
 const scene=new THREE.Scene();
 scene.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),0.04).texture;
 const cam=new THREE.PerspectiveCamera(32,1,0.1,100);cam.position.set(0,0.1,7.2);
 const key=new THREE.DirectionalLight(0xffffff,1.6);key.position.set(-3,4,5);scene.add(key);
 const rim=new THREE.DirectionalLight(0x9fb4ff,1.2);rim.position.set(4,-1,-4);scene.add(rim);
 scene.add(new THREE.HemisphereLight(0xdde4ff,0x202530,0.6));
-// ReCall earhook geometry. x = front, y = up, z = out from the head.
-function buildDevice(THREE, mat, MC){
-  // [x,y,z, a (width toward front/back), b (other axis)]
-  const C=[
-    [0.950,0.964,1.188, 0.081,0.091],
-    [0.850,0.991,1.061, 0.121,0.136],
-    [0.680,0.945,0.879, 0.075,0.073],
-    [0.520,0.915,0.712, 0.062,0.032],
-    [0.400,0.891,0.545, 0.062,0.028],
-    [0.300,0.927,0.394, 0.068,0.04],
-    [0.200,0.991,0.258, 0.075,0.091],
-    [0.100,1.015,0.121, 0.121,0.145],
-    [0.030,0.933,0.006, 0.156,0.194],
-    [-0.030,0.773,-0.012, 0.108,0.139],
-    [-0.080,0.642,0.018, 0.054,0.042],
-    [-0.120,0.485,0.039, 0.032,0.027],
-    [-0.180,0.303,0.067, 0.10,0.05],
-    [-0.230,0.152,0.061, 0.14,0.06],
-    [-0.270,0.000,0.064, 0.16,0.065],
-    [-0.300,-0.167,0.085, 0.16,0.07],
-    [-0.270,-0.348,0.167, 0.102,0.145],
-    [-0.190,-0.418,0.303, 0.081,0.133],
-    [-0.080,-0.397,0.455, 0.054,0.088],
-    [0.020,-0.400,0.606, 0.043,0.052],
-    [0.120,-0.467,0.758, 0.043,0.048],
-    [0.220,-0.536,0.909, 0.043,0.052],
-    [0.320,-0.615,1.061, 0.040,0.052],
-    [0.420,-0.718,1.212, 0.040,0.045],
-    [0.500,-0.842,1.364, 0.049,0.055],
-    [0.540,-0.955,1.470, 0.045,0.105],
-    [0.560,-1.018,1.591, 0.06,0.16],
-    [0.550,-1.012,1.727, 0.055,0.14],
-    [0.530,-0.970,1.818, 0.03,0.07],
-  ];
-  const n=C.length;
-  const curve=new THREE.CatmullRomCurve3(C.map(p=>new THREE.Vector3(p[0],p[1],p[2])),false,'centripetal');
-  const cr=(k,u)=>{const f=u*(n-1),i=Math.min(n-2,Math.floor(f)),t=f-i;
-    const p0=C[Math.max(0,i-1)][k],p1=C[i][k],p2=C[i+1][k],p3=C[Math.min(n-1,i+2)][k];
-    const t2=t*t,t3=t2*t;return 0.5*((2*p1)+(-p0+p2)*t+(2*p0-5*p1+4*p2-p3)*t2+(-p0+3*p1-3*p2+p3)*t3);};
-  const N=900,M=40,X=new THREE.Vector3(1,0,0),Y=new THREE.Vector3(0,1,0);
-  const P=[],T=[];for(let i=0;i<=N;i++){const u=i/N;P.push(curve.getPoint(u));T.push(curve.getTangent(u).normalize());}
-  const cap=u=>{const e=0.012;if(u<e){const s=1-u/e;return Math.sqrt(Math.max(0,1-s*s));}if(u>1-e){const s=(u-(1-e))/e;return Math.sqrt(Math.max(0,1-s*s));}return 1;};
-  // parallel-transport frames (no twisting), ellipse turned toward world X where that is defined
-  const Nn=[],Bb=[];let n0=new THREE.Vector3(0,0,1);n0.sub(T[0].clone().multiplyScalar(n0.dot(T[0]))).normalize();
-  for(let i=0;i<=N;i++){if(i>0){const ax=new THREE.Vector3().crossVectors(T[i-1],T[i]);const l=ax.length();
-      if(l>1e-6){ax.divideScalar(l);n0.applyAxisAngle(ax,Math.asin(Math.min(1,l)));}
-      n0.sub(T[i].clone().multiplyScalar(n0.dot(T[i]))).normalize();}
-    Nn.push(n0.clone());Bb.push(new THREE.Vector3().crossVectors(T[i],n0).normalize());}
-  const phis=[];let prev=null;
-  for(let i=0;i<=N;i++){const px=X.dot(Nn[i]),py=X.dot(Bb[i]);let ph;
-    if(Math.hypot(px,py)>0.35||prev===null)ph=Math.atan2(py,px);else ph=prev;
-    if(prev!==null){while(ph-prev>Math.PI/2)ph-=Math.PI;while(ph-prev<-Math.PI/2)ph+=Math.PI;}
-    phis.push(ph);prev=ph;}
-  for(let k=0;k<6;k++)for(let i=1;i<N;i++)phis[i]=(phis[i-1]+2*phis[i]+phis[i+1])/4;
-  // implicit surface: union of oriented ellipsoids swept along the spine, polygonised with
-  // marching cubes, so the skin is always closed (no holes, no folds at tight bends)
-  const RES=160,HALF=1.32,CEN=new THREE.Vector3(0.3,0.05,0.78);
-  const mc=new MC(RES,mat,false,false,400000);mc.isolation=0;mc.frustumCulled=false;
-  const F=mc.field,S=RES,S2=S*S,hs=S/2,cell=HALF/hs;F.fill(-1);
-  const K=0.035;
-  const g2w=i=>(i-hs)/hs*HALF;
-  for(let i=0;i<=N;i+=1){const u=i/N,ph=phis[i];
-    const A=Nn[i].clone().multiplyScalar(Math.cos(ph)).add(Bb[i].clone().multiplyScalar(Math.sin(ph)));
-    const B=new THREE.Vector3().crossVectors(T[i],A).normalize(),Tt=T[i];
-    const ra=Math.max(0.012,cr(3,u)),rb=Math.max(0.012,cr(4,u)),rt=Math.min(ra,rb);
-    const R0=Math.max(ra,rb)+3*cell,c=P[i];
-    const lo=v=>Math.max(1,Math.floor((v-R0)/HALF*hs+hs)),hi=v=>Math.min(S-2,Math.ceil((v+R0)/HALF*hs+hs));
-    const x0=lo(c.x-CEN.x),x1=hi(c.x-CEN.x),y0=lo(c.y-CEN.y),y1=hi(c.y-CEN.y),z0=lo(c.z-CEN.z),z1=hi(c.z-CEN.z);
-    for(let z=z0;z<=z1;z++){const pz=g2w(z)+CEN.z-c.z;
-      for(let y=y0;y<=y1;y++){const py=g2w(y)+CEN.y-c.y;
-        for(let x=x0;x<=x1;x++){const px=g2w(x)+CEN.x-c.x;
-          const lt=px*Tt.x+py*Tt.y+pz*Tt.z,la=px*A.x+py*A.y+pz*A.z,lb=px*B.x+py*B.y+pz*B.z;
-          const q0=Math.hypot(lt/rt,la/ra,lb/rb),q1=Math.hypot(lt/(rt*rt),la/(ra*ra),lb/(rb*rb));
-          const d=q1>1e-9?q0*(q0-1)/q1:-rt;
-          const q=z*S2+y*S+x,cur=-F[q];  // current distance
-          if(d<cur)F[q]=-d;}}}}
-  // carve the concave faces: the spoon-shaped pad and the cupped underside of the front knob
-  const carve=(cx,cy,cz,rx,ry,rz)=>{const R0=Math.max(rx,ry,rz)+3*cell;
-    const lo=v=>Math.max(1,Math.floor((v-R0)/HALF*hs+hs)),hi=v=>Math.min(S-2,Math.ceil((v+R0)/HALF*hs+hs));
-    for(let z=lo(cz-CEN.z);z<=hi(cz-CEN.z);z++){const pz=(g2w(z)+CEN.z-cz)/rz;
-     for(let y=lo(cy-CEN.y);y<=hi(cy-CEN.y);y++){const py=(g2w(y)+CEN.y-cy)/ry;
-      for(let x=lo(cx-CEN.x);x<=hi(cx-CEN.x);x++){const px=(g2w(x)+CEN.x-cx)/rx;
-        const k0=Math.hypot(px,py,pz),k1=Math.hypot(px/rx,py/ry,pz/rz),d=k0*(k0-1)/Math.max(k1,1e-9);
-        const q=z*S2+y*S+x;if(d<F[q])F[q]=d;}}}};
-  carve(0.49,-1.00,1.64, 0.06,0.12,0.16);   // pad: bowl facing back
-  carve(0.86,0.858,1.10, 0.07,0.036,0.075);    // knob: cup underneath
-  // one light smoothing pass so carved rims and thin edges stay clean
-  {const G=new Float32Array(F);for(let z=1;z<S-1;z++)for(let y=1;y<S-1;y++)for(let x=1;x<S-1;x++){const q=z*S2+y*S+x;
-    G[q]=(F[q]*2+F[q-1]+F[q+1]+F[q-S]+F[q+S]+F[q-S2]+F[q+S2])/8;}F.set(G);}
-  mc.update();mc.scale.setScalar(HALF);mc.position.copy(CEN);
-  const dev=new THREE.Group();dev.add(mc);
-  const shell=new THREE.Object3D();shell.position.set(0.0,0.93,0.0);
-  // three status lights on the outer face of the shell
-  const lights=[],sh=shell.position;
-  [[-0.06,0.05],[0.0,0.0],[0.06,-0.05]].forEach(([dx,dy])=>{
-    const p=new THREE.Vector3(sh.x+dx,sh.y+dy-0.02,sh.z+0.19);
-    const L=new THREE.Mesh(new THREE.SphereGeometry(0.022,20,14),new THREE.MeshBasicMaterial({color:0xb8fbff,transparent:true}));L.position.copy(p);dev.add(L);lights.push(L);
-    const h=new THREE.Mesh(new THREE.SphereGeometry(0.045,20,14),new THREE.MeshBasicMaterial({color:0x7fe9ff,transparent:true,opacity:0.25,depthWrite:false}));h.position.copy(p);dev.add(h);lights.push(h);});
-  return {dev,lights};
-}
-
-const mat=new THREE.MeshPhysicalMaterial({color:0xf2f3f5,roughness:0.42,clearcoat:0.35,clearcoatRoughness:0.5,sheen:0.3});
-const built=buildDevice(THREE,mat,MarchingCubes),lights=built.lights;
-const inner=built.dev,box=new THREE.Box3().setFromObject(inner),ctr=box.getCenter(new THREE.Vector3());
-inner.position.sub(ctr);const dev=new THREE.Group();dev.add(inner);dev.scale.setScalar(1.0);
+// the team's own Blender model (CMF Refined White Seam), exported to glTF
+const dev=new THREE.Group(),lights=[];
+new GLTFLoader().load('recall.glb',g=>{const m=g.scene;
+  m.traverse(o=>{if(!o.isMesh)return;const ms=Array.isArray(o.material)?o.material:[o.material];
+    ms.forEach(mt=>{if(/Pixel/.test(o.name)){lights.push({mt,base:mt.emissiveIntensity});}else{mt.emissive.set(0);}});});
+  const box=new THREE.Box3().setFromObject(m),c=box.getCenter(new THREE.Vector3()),s=box.getSize(new THREE.Vector3());
+  m.position.sub(c);const w=new THREE.Group();w.add(m);w.scale.setScalar(2.15/Math.max(s.x,s.y,s.z));dev.add(w);});
 dev.rotation.set(0.06,0,0);
 const holder=new THREE.Group();holder.add(dev);holder.position.set(1.15,-0.1,0);scene.add(holder);
 // soft floor shadow
@@ -454,7 +356,7 @@ sh.rotation.x=-Math.PI/2;sh.position.set(1.15,-1.95,0);sh.scale.set(1,0.35,1);sc
 function size(){const w=cv.clientWidth,h=cv.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
   const narrow=w<760;holder.position.x=narrow?0:1.15;holder.position.y=narrow?-0.45:0.05;holder.scale.setScalar(narrow?0.8:1);sh.position.x=holder.position.x;}
 new ResizeObserver(size).observe(cv);size();
-let drag=null,vy=0.0035,ry=Math.PI/2,rx=0,tx=0;
+let drag=null,vy=0.0035,ry=Math.PI,rx=0,tx=0;
 cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,ry,rx};cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';});
 cv.addEventListener('pointermove',e=>{if(!drag)return;ry=drag.ry+(e.clientX-drag.x)*0.01;rx=Math.max(-0.8,Math.min(0.8,drag.rx+(e.clientY-drag.y)*0.006));});
 const end=()=>{drag=null;cv.style.cursor='grab';};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
@@ -464,7 +366,7 @@ function loop(now){const dt=Math.min(50,now-t0);t0=now;const paused=site.classLi
   if(!paused){tt+=dt/1000;if(!drag)ry+=vy*dt/16;}
   holder.rotation.y=ry;holder.rotation.x=rx*0.6;
   const bob=Math.sin(tt*1.3)*0.12;dev.position.y=bob;sh.material.opacity=0.16-bob*0.25;sh.scale.x=1-bob*0.4;
-  const pulse=0.55+0.45*Math.sin(tt*2.4);lights.forEach((l,i)=>{l.material.opacity=i%2?0.25*pulse:0.6+0.4*pulse;});
+  const pulse=0.55+0.45*Math.sin(tt*2.4);lights.forEach((l,i)=>{l.mt.emissiveIntensity=l.base*(0.45+0.75*(0.5+0.5*Math.sin(tt*2.4-i*0.6)));});
   R.render(scene,cam);requestAnimationFrame(loop);}
 requestAnimationFrame(loop);
 </script>
