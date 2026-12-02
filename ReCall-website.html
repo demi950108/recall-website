@@ -348,19 +348,19 @@ function buildDevice(THREE, mat, MC){
     [0.950,0.964,1.188, 0.081,0.091],
     [0.850,0.991,1.061, 0.121,0.136],
     [0.680,0.945,0.879, 0.075,0.073],
-    [0.520,0.915,0.712, 0.043,0.042],
-    [0.400,0.891,0.545, 0.038,0.036],
-    [0.300,0.927,0.394, 0.049,0.055],
+    [0.520,0.915,0.712, 0.062,0.032],
+    [0.400,0.891,0.545, 0.062,0.028],
+    [0.300,0.927,0.394, 0.068,0.04],
     [0.200,0.991,0.258, 0.075,0.091],
     [0.100,1.015,0.121, 0.121,0.145],
     [0.030,0.933,0.006, 0.156,0.194],
     [-0.030,0.773,-0.012, 0.108,0.139],
     [-0.080,0.642,0.018, 0.054,0.042],
     [-0.120,0.485,0.039, 0.032,0.027],
-    [-0.180,0.303,0.067, 0.081,0.061],
-    [-0.230,0.152,0.061, 0.108,0.091],
-    [-0.270,0.000,0.064, 0.121,0.106],
-    [-0.300,-0.167,0.085, 0.113,0.115],
+    [-0.180,0.303,0.067, 0.10,0.05],
+    [-0.230,0.152,0.061, 0.14,0.06],
+    [-0.270,0.000,0.064, 0.16,0.065],
+    [-0.300,-0.167,0.085, 0.16,0.07],
     [-0.270,-0.348,0.167, 0.102,0.145],
     [-0.190,-0.418,0.303, 0.081,0.133],
     [-0.080,-0.397,0.455, 0.054,0.088],
@@ -370,10 +370,10 @@ function buildDevice(THREE, mat, MC){
     [0.320,-0.615,1.061, 0.040,0.052],
     [0.420,-0.718,1.212, 0.040,0.045],
     [0.500,-0.842,1.364, 0.049,0.055],
-    [0.540,-0.955,1.470, 0.081,0.097],
-    [0.560,-1.018,1.591, 0.097,0.152],
-    [0.550,-1.012,1.727, 0.081,0.133],
-    [0.530,-0.970,1.818, 0.038,0.061],
+    [0.540,-0.955,1.470, 0.045,0.105],
+    [0.560,-1.018,1.591, 0.06,0.16],
+    [0.550,-1.012,1.727, 0.055,0.14],
+    [0.530,-0.970,1.818, 0.03,0.07],
   ];
   const n=C.length;
   const curve=new THREE.CatmullRomCurve3(C.map(p=>new THREE.Vector3(p[0],p[1],p[2])),false,'centripetal');
@@ -417,6 +417,19 @@ function buildDevice(THREE, mat, MC){
           const d=q1>1e-9?q0*(q0-1)/q1:-rt;
           const q=z*S2+y*S+x,cur=-F[q];  // current distance
           if(d<cur)F[q]=-d;}}}}
+  // carve the concave faces: the spoon-shaped pad and the cupped underside of the front knob
+  const carve=(cx,cy,cz,rx,ry,rz)=>{const R0=Math.max(rx,ry,rz)+3*cell;
+    const lo=v=>Math.max(1,Math.floor((v-R0)/HALF*hs+hs)),hi=v=>Math.min(S-2,Math.ceil((v+R0)/HALF*hs+hs));
+    for(let z=lo(cz-CEN.z);z<=hi(cz-CEN.z);z++){const pz=(g2w(z)+CEN.z-cz)/rz;
+     for(let y=lo(cy-CEN.y);y<=hi(cy-CEN.y);y++){const py=(g2w(y)+CEN.y-cy)/ry;
+      for(let x=lo(cx-CEN.x);x<=hi(cx-CEN.x);x++){const px=(g2w(x)+CEN.x-cx)/rx;
+        const k0=Math.hypot(px,py,pz),k1=Math.hypot(px/rx,py/ry,pz/rz),d=k0*(k0-1)/Math.max(k1,1e-9);
+        const q=z*S2+y*S+x;if(d<F[q])F[q]=d;}}}};
+  carve(0.49,-1.00,1.64, 0.06,0.12,0.16);   // pad: bowl facing back
+  carve(0.86,0.858,1.10, 0.07,0.036,0.075);    // knob: cup underneath
+  // one light smoothing pass so carved rims and thin edges stay clean
+  {const G=new Float32Array(F);for(let z=1;z<S-1;z++)for(let y=1;y<S-1;y++)for(let x=1;x<S-1;x++){const q=z*S2+y*S+x;
+    G[q]=(F[q]*2+F[q-1]+F[q+1]+F[q-S]+F[q+S]+F[q-S2]+F[q+S2])/8;}F.set(G);}
   mc.update();mc.scale.setScalar(HALF);mc.position.copy(CEN);
   const dev=new THREE.Group();dev.add(mc);
   const shell=new THREE.Object3D();shell.position.set(0.0,0.93,0.0);
