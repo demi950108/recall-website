@@ -85,11 +85,11 @@ dialog.news[open]{animation:pop .4s cubic-bezier(.2,.7,.2,1)}
 <section id="technology" style="border-top: 1px solid #1c1c1e">
 <div style="max-width: 1280px; margin: 0 auto; padding: 0 32px; display: flex; flex-wrap: wrap; gap: 0 64px">
 <div style="flex: 1 1 520px; min-width: 0">
-<div style="position: sticky; top: 64px; height: 640px; perspective: 1400px; overflow: hidden" aria-hidden="true">
-<div class="stack" id="stack">
-
+<div style="position: sticky; top: 64px; height: min(640px, calc(100vh - 96px)); display: flex; flex-direction: column; justify-content: center">
+<div style="position: relative; aspect-ratio: 1800 / 1140">
+<canvas id="expl" width="900" height="570" style="display: block; width: 100%; height: 100%" role="img" aria-label="Exploded view animation of ReCall v.24: the shell opens and its internal layers separate"></canvas>
 </div>
-<p style="position: absolute; left: 0; bottom: 36px; font-size: 13px; color: #a1a1a6; letter-spacing: 0.08em">EXPLODED VIEW · <span id="activeName">THE EARPIECE</span></p>
+<p style="margin-top: 18px; font-size: 13px; color: #a1a1a6; letter-spacing: 0.08em">EXPLODED VIEW · <span id="activeName">THE EARPIECE</span></p>
 </div>
 </div>
 <div style="flex: 1 1 420px; min-width: 0; padding: 120px 0 200px">
@@ -206,14 +206,12 @@ const stepData=[
 ['Biometric sensors','Track heartbeat and emotional responses, so a memory keeps how it felt, not just how it looked.'],
 ['AI core','Organizes recordings into individual memory archives you can search by person, place or moment.'],
 ['4D haptics','Gentle pulses on the skin simulate physical sensations during replay, almost like stepping inside a 4D cinema.']];
-const sizes=[340,300,300,280,240,320];
-const stack=document.getElementById('stack'),stepsEl=document.getElementById('steps');
-const discs=stepData.map((s,i)=>{const d=document.createElement('div');d.className='disc';d.style.width=d.style.height=sizes[i]+'px';d.style.margin=(-sizes[i]/2)+'px 0 0 '+(-sizes[i]/2)+'px';stack.appendChild(d);return d;});
+const stepsEl=document.getElementById('steps');
 const stepEls=stepData.map((s,i)=>{const el=document.createElement('div');el.className='step';el.dataset.step=i;
 el.style.cssText='min-height:340px;display:flex;flex-direction:column;justify-content:center;gap:14px;border-bottom:1px solid #1c1c1e';
 el.innerHTML='<p style="font-size:14px;color:#a1a1a6;font-weight:400">0'+(i+1)+'</p><h3 style="font-size:30px;font-weight:400;letter-spacing:-0.02em">'+s[0]+'</h3><p style="font-size:17px;line-height:1.65;color:#c7c7cc;max-width:460px">'+s[1]+'</p>';
 stepsEl.appendChild(el);return el;});
-function setActive(a){discs.forEach((d,i)=>{const on=i===a;d.style.transform='translateZ('+((2.5-i)*62+(on?34:0))+'px)';d.style.borderColor=on?'#f5f5f7':'#3a3a3c';d.style.background=on?'rgba(245,245,247,0.10)':'rgba(255,255,255,0.015)';d.style.boxShadow=on?'0 0 60px rgba(245,245,247,0.35)':'none';});
+function setActive(a){
 stepEls.forEach((e,i)=>e.classList.toggle('on',i===a));document.getElementById('activeName').textContent=stepData[a][0].toUpperCase();}
 setActive(0);
 const bars=document.getElementById('bars');
@@ -267,6 +265,28 @@ document.getElementById('newsClose').addEventListener('click',()=>dlg.close());
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close();});
 const rvObs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rvObs.unobserve(e.target);}}),{threshold:.15});
 document.querySelectorAll('.rv').forEach(el=>rvObs.observe(el));
+
+// exploded view: scroll opens the device (frames 1-75), the data pulse then loops on its own (75-201),
+// and scrolling on closes it again (202-275). Scrolling back up plays it in reverse.
+(function(){const cv=document.getElementById('expl'),cx=cv.getContext('2d'),N=275,A=75,B=201,fr=[],sec=document.getElementById('technology'),site=document.getElementById('site');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cur=0,phase=0,loopF=A,last=performance.now(),acc=0;
+const src=n=>'explode/'+String(n).padStart(3,'0')+'.webp';
+const load=n=>{if(fr[n])return fr[n];const im=new Image();im.decoding='async';im.src=src(n);im.onload=()=>{if(n===cur)paint(n);};fr[n]=im;return im;};
+const ok=n=>fr[n]&&fr[n].complete&&fr[n].naturalWidth;
+function paint(n){let k=n;if(!ok(k)){for(let d=1;d<N;d++){if(ok(n-d)){k=n-d;break;}if(ok(n+d)){k=n+d;break;}}}if(!ok(k))return;cx.clearRect(0,0,cv.width,cv.height);cx.drawImage(fr[k],0,0,cv.width,cv.height);}
+function show(n){n=Math.max(1,Math.min(N,n));if(n!==cur){cur=n;paint(n);}}
+load(1);load(A);
+new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){for(let n=1;n<=N;n++)load(n);o.disconnect();}},{rootMargin:'900px 0px'}).observe(sec);
+function prog(){const r=sec.getBoundingClientRect(),vh=innerHeight;return Math.min(1,Math.max(0,(vh*0.6-r.top)/(r.height-vh*0.4)));}
+function onScroll(){const p=prog();
+ if(p<0.28){phase=0;show(1+Math.round(p/0.28*(A-1)));}
+ else if(p<0.72){if(phase!==1){phase=1;loopF=A;}if(reduce)show(A);}
+ else{phase=2;show(B+1+Math.round((p-0.72)/0.28*(N-B-1)));}}
+function tick(now){const dt=now-last;last=now;
+ if(phase===1&&!reduce&&!(site&&site.classList.contains('paused'))){acc+=dt;while(acc>=40){acc-=40;loopF=loopF>=B?A:loopF+1;}show(loopF);}
+ requestAnimationFrame(tick);}
+addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);onScroll();requestAnimationFrame(tick);})();
 const stepObs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)setActive(+e.target.dataset.step);}),{rootMargin:'-45% 0px -45% 0px'});
 stepEls.forEach(el=>stepObs.observe(el));
 const btn=document.getElementById('motionBtn'),site=document.getElementById('site');
