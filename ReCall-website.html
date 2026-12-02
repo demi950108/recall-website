@@ -63,16 +63,17 @@ dialog.news[open]{animation:pop .4s cubic-bezier(.2,.7,.2,1)}
 </nav>
 </header>
 
-<section id="top" style="position: relative; height: 760px; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 24px">
-<div aria-hidden="true">
-<div class="ring"></div><div class="ring" style="animation-delay: -2s"></div><div class="ring" style="animation-delay: -4s"></div><div class="ring" style="animation-delay: -6s"></div>
+<section id="top" style="position: relative; height: 820px; overflow: hidden; background: linear-gradient(180deg,#03050a 0%,#0d1220 30%,#3b4364 52%,#9a9db0 72%,#d9d9dc 100%)">
+<canvas id="hero3d" aria-label="ReCall v.24 ear-worn device, rotating" role="img" style="position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y"></canvas>
+<div style="position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; padding: 120px 32px 0; pointer-events: none">
+<p style="font-size: 13px; letter-spacing: 0.22em; text-transform: uppercase; color: #a1a1a6; font-weight: 400">ReCall v.24</p>
+<h1 style="margin-top: 22px; font-size: clamp(44px, 6.4vw, 88px); line-height: 1.02; font-weight: 300; letter-spacing: -0.035em; max-width: 620px">Step back into<br>your memories.</h1>
+<p style="margin-top: 24px; font-size: 19px; color: #c7c7cc; max-width: 440px; line-height: 1.5">A new way to experience the past. Developed in Taiwan.</p>
 </div>
-<p style="position: relative; font-size: 13px; letter-spacing: 0.22em; text-transform: uppercase; color: #a1a1a6; font-weight: 400">ReCall v.24</p>
-<h1 style="position: relative; margin-top: 22px; font-size: clamp(44px, 7vw, 92px); line-height: 1.02; font-weight: 300; letter-spacing: -0.035em; text-wrap: balance">Step back into<br>your memories.</h1>
-<p style="position: relative; margin-top: 26px; font-size: 19px; color: #a1a1a6; max-width: 520px; line-height: 1.5">A new way to experience the past. Developed in Taiwan.</p>
-<div style="position: absolute; left: 32px; right: 32px; bottom: 32px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #a1a1a6">
-<button id="motionBtn" style="min-height: 44px; background: none; border: 1px solid #3a3a3c; border-radius: 999px; color: #f5f5f7; padding: 0 18px; font: inherit; cursor: pointer">Pause motion</button>
-<a href="#intro" style="text-decoration: none; display: flex; align-items: center; gap: 8px; min-height: 44px">Scroll <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 4v16M5 13l7 7 7-7"></path></svg></a>
+<div style="position: absolute; z-index: 2; left: 32px; right: 32px; bottom: 32px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #1d1d1f">
+<button id="motionBtn" style="min-height: 44px; background: rgba(255,255,255,.55); border: 1px solid rgba(0,0,0,.15); border-radius: 999px; color: #1d1d1f; padding: 0 18px; font: inherit; cursor: pointer; backdrop-filter: blur(8px)">Pause motion</button>
+<span style="color:#3a3a3c">Drag to rotate</span>
+<a href="#intro" style="color:#1d1d1f; text-decoration: none; display: flex; align-items: center; gap: 8px; min-height: 44px">Scroll <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 4v16M5 13l7 7 7-7"></path></svg></a>
 </div>
 </section>
 
@@ -263,6 +264,71 @@ const stepObs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)se
 stepEls.forEach(el=>stepObs.observe(el));
 const btn=document.getElementById('motionBtn'),site=document.getElementById('site');
 btn.addEventListener('click',()=>{const p=site.classList.toggle('paused');btn.textContent=p?'Play motion':'Pause motion';});
+</script>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const cv=document.getElementById('hero3d');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.toneMapping=THREE.ACESFilmicToneMapping;R.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene();
+scene.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),0.04).texture;
+const cam=new THREE.PerspectiveCamera(32,1,0.1,100);cam.position.set(0,0.1,7.2);
+const key=new THREE.DirectionalLight(0xffffff,1.6);key.position.set(-3,4,5);scene.add(key);
+const rim=new THREE.DirectionalLight(0x9fb4ff,1.2);rim.position.set(4,-1,-4);scene.add(rim);
+scene.add(new THREE.HemisphereLight(0xdde4ff,0x202530,0.6));
+// spine of the earhook, traced from the product renders
+const pts=[[-1.05,0.95,0.35],[-0.75,1.28,0.18],[-0.2,1.42,0.0],[0.35,1.25,-0.15],[0.72,0.82,-0.2],[0.82,0.3,-0.12],[0.72,-0.18,0.0],[0.42,-0.62,0.15],[0.02,-0.98,0.32],[-0.42,-1.12,0.5],[-0.7,-1.08,0.6]].map(p=>new THREE.Vector3(...p));
+const curve=new THREE.CatmullRomCurve3(pts,false,'centripetal');
+const N=260,M=48,fr=curve.computeFrenetFrames(N,false);
+const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x);};
+function rad(t){ // thickness profile: nub, thin arc, bulb with lights, neck, lower arm, pad
+  let r=0.075+0.03*Math.sin(t*Math.PI);
+  r+=0.24*Math.exp(-Math.pow((t-0.47)/0.085,2));
+  r+=0.06*Math.exp(-Math.pow((t-0.03)/0.04,2));
+  r+=0.07*sm(0.9,1.0,t);
+  return r;}
+const pos=[],idx=[];
+for(let i=0;i<=N;i++){const t=i/N,P=curve.getPointAt(t),n=fr.normals[i],b=fr.binormals[i],r=rad(t);
+  const flat=1-0.45*sm(0.85,1,t); // pad gets flatter
+  for(let j=0;j<M;j++){const a=j/M*Math.PI*2,c=Math.cos(a),s=Math.sin(a);
+    pos.push(P.x+r*(c*n.x+s*b.x*flat),P.y+r*(c*n.y+s*b.y*flat),P.z+r*(c*n.z+s*b.z*flat));}}
+for(let i=0;i<N;i++)for(let j=0;j<M;j++){const a=i*M+j,b2=i*M+(j+1)%M,c=(i+1)*M+j,d=(i+1)*M+(j+1)%M;idx.push(a,c,b2,b2,c,d);}
+const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
+const mat=new THREE.MeshPhysicalMaterial({color:0xf2f3f5,roughness:0.42,clearcoat:0.35,clearcoatRoughness:0.5,sheen:0.3});
+const dev=new THREE.Group();dev.add(new THREE.Mesh(g,mat));
+const cap=(t,r,sx,sy,sz)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,48,32),mat);m.position.copy(curve.getPointAt(t));m.scale.set(sx,sy,sz);dev.add(m);return m;};
+cap(0,0.16,1,1,0.9); const pad=cap(1,0.2,1.25,0.7,0.55); pad.lookAt(curve.getPointAt(0.97));
+// three status lights on the inner face of the bulb
+const lights=[];
+[0.43,0.47,0.51].forEach(t=>{const i=Math.round(t*N),P=curve.getPointAt(t),n=fr.normals[i].clone(),b=fr.binormals[i].clone();
+  const dir=n.multiplyScalar(-0.55).add(b.multiplyScalar(0.84)).normalize();
+  const L=new THREE.Mesh(new THREE.SphereGeometry(0.045,24,16),new THREE.MeshBasicMaterial({color:0x9ff7ff,transparent:true}));
+  L.position.copy(P).add(dir.multiplyScalar(rad(t)*0.93));dev.add(L);lights.push(L);
+  const halo=new THREE.Mesh(new THREE.SphereGeometry(0.09,24,16),new THREE.MeshBasicMaterial({color:0x7fe9ff,transparent:true,opacity:0.25,depthWrite:false}));halo.position.copy(L.position);dev.add(halo);lights.push(halo);});
+dev.rotation.set(0.25,-0.6,0.1);
+const holder=new THREE.Group();holder.add(dev);holder.position.set(1.15,-0.1,0);scene.add(holder);
+// soft floor shadow
+const sh=new THREE.Mesh(new THREE.CircleGeometry(1.2,48),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.18,depthWrite:false}));
+sh.rotation.x=-Math.PI/2;sh.position.set(1.15,-1.95,0);sh.scale.set(1,0.35,1);scene.add(sh);
+function size(){const w=cv.clientWidth,h=cv.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
+  const narrow=w<760;holder.position.x=narrow?0:1.15;holder.position.y=narrow?-0.55:-0.1;holder.scale.setScalar(narrow?0.8:1);sh.position.x=holder.position.x;}
+new ResizeObserver(size).observe(cv);size();
+let drag=null,vy=0.0035,ry=0,rx=0,tx=0;
+cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,ry,rx};cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';});
+cv.addEventListener('pointermove',e=>{if(!drag)return;ry=drag.ry+(e.clientX-drag.x)*0.01;rx=Math.max(-0.8,Math.min(0.8,drag.rx+(e.clientY-drag.y)*0.006));});
+const end=()=>{drag=null;cv.style.cursor='grab';};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+const site=document.getElementById('site');let t0=performance.now(),tt=0;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function loop(now){const dt=Math.min(50,now-t0);t0=now;const paused=site.classList.contains('paused')||reduce;
+  if(!paused){tt+=dt/1000;if(!drag)ry+=vy*dt/16;}
+  holder.rotation.y=ry;holder.rotation.x=rx*0.6;
+  const bob=Math.sin(tt*1.3)*0.12;dev.position.y=bob;sh.material.opacity=0.16-bob*0.25;sh.scale.x=1-bob*0.4;
+  const pulse=0.55+0.45*Math.sin(tt*2.4);lights.forEach((l,i)=>{l.material.opacity=i%2?0.25*pulse:0.6+0.4*pulse;});
+  R.render(scene,cam);requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
 </script>
 </body>
 </html>
